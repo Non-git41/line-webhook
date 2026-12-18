@@ -102,6 +102,12 @@ async function sendUserInfo(replyToken, lineUserId) {
     };
     setCache(lineUserId, data);
   }
+    data = {
+    user,
+    saving: savingRows[0] || null,
+    // คำนวณ due_date จาก payment_day แทนใช้ค่าเดิมในตาราง
+    loan: loanRows[0] ? { ...loanRows[0], due_date: getDueDateThisMonth(loanRows[0].payment_day) } : null,
+};  
 
   await reply(replyToken, [userInfoFlex(data.user, data.saving, data.loan)]);
 }
