@@ -98,7 +98,7 @@ function userInfoFlex(user, saving, loan) {
           row('เลขสัญญา', loan.loan_no),
           row('ยอดคงเหลือ', money(loan.remaining), '#c0392b', true),
           row('ค่างวด/เดือน', money(loan.monthly_payment)),
-          row('ครบกำหนดงวดถัดไป', paymentday),
+          row('ครบกำหนดงวดถัดไป', dueText),
         ],
       }
     );
