@@ -1,3 +1,4 @@
+const dueText = formatDueDate(loan.due_date);
 // Flex Message แสดงข้อมูลสมาชิก พร้อมเงินฝาก/เงินกู้
 function row(label, value, valueColor = '#111111', bold = false) {
   return {
