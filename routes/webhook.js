@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-
+const dueText = formatDueDate(loan.due_date);
 const db = require('../config/db');
 const { reply, replyText } = require('../config/line');
 const { verifySignature } = require('../middlewares/auth');
@@ -60,7 +60,28 @@ async function handleEvent(event) {
     }
   }
 }
+// คำนวณวันครบกำหนดครั้งถัดไปจาก payment_day (วันที่ของเดือน เช่น 25)
+function getNextDueDate(paymentDay) {
+  // ไม่มี payment_day → คืน null ให้หน้าจอแสดง '-' แทนวันที่ผิดๆ
+  if (!paymentDay) return null;
 
+  // วันนี้ (ตัดเวลาออก เทียบเฉพาะวัน)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // ลองเดือนนี้ก่อน (i = 0) ถ้าเลยกำหนดแล้วค่อยลองเดือนหน้า (i = 1)
+  for (let i = 0; i < 2; i++) {
+    const year = today.getFullYear();
+    const month = today.getMonth() + i; // JS เลื่อนข้ามปีให้เองถ้าเกิน 11
+    // จำนวนวันของเดือนนั้น กันกรณี payment_day = 31 ในเดือนที่ไม่มีวันที่ 31
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    // สร้างวันครบกำหนดของเดือนนั้น
+    const due = new Date(year, month, Math.min(paymentDay, lastDay));
+    // ยังไม่เลยกำหนด (วันนี้หรืออนาคต) → ใช้วันนี้
+    if (due >= today) return due;
+  }
+  return null;
+}
 // ดึงข้อมูลสมาชิก + เงินฝาก + เงินกู้ (ใช้ cache ก่อน ถ้าไม่มีค่อย query)
 async function sendUserInfo(replyToken, lineUserId) {
   let data = getCache(lineUserId);
@@ -96,12 +117,16 @@ async function sendUserInfo(replyToken, lineUserId) {
     );
 
     data = {
-      user,
+     user,
       saving: savingRows[0] || null,
-      loan: loanRows[0] || null,
-    };
+     // ใส่ due_date ที่คำนวณจาก payment_day ลงในข้อมูลเงินกู้
+      loan: loanRows[0]
+    ? { ...loanRows[0], due_date: getNextDueDate(loanRows[0].payment_day) }
+    : null,
+            };
     setCache(lineUserId, data);
   }
+  due_date: getNextDueDate(loanRows[0].payment_day)
 
   await reply(replyToken, [userInfoFlex(data.user, data.saving, data.loan)]);
 }
