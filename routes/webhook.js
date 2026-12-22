@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const dueText = formatDueDate(loan.due_date);
+
 const db = require('../config/db');
 const { reply, replyText } = require('../config/line');
 const { verifySignature } = require('../middlewares/auth');
