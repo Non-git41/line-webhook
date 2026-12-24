@@ -100,15 +100,13 @@
   for (let i = 0; i < COUNT; i++) flakes.push(createFlake());
 
   // วาดและเลื่อนเกล็ดหิมะทุกเฟรม
-  function draw() {
-    // ล้างภาพเก่าก่อนวาดใหม่
+   function draw() {
+    // ล้างภาพเก่า
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-   // จัดตัวอักษรให้กึ่งกลางจุดที่วาด (เพื่อให้หมุนรอบตัวเองได้สวย)
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    // สีเกล็ดหิมะ: ฟ้าอ่อน เห็นได้ทั้งบนพื้นขาวและพื้นเข้ม
-    ctx.fillStyle = 'rgba(120, 190, 255, 0.9)';
+    // สีหิมะ + เงาจางๆ ให้เห็นบนพื้นขาว
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.shadowColor = 'rgba(0,120,200,0.5)';
+    ctx.shadowBlur = 4;
 
     for (const f of flakes) {
       // บันทึกสถานะ canvas ก่อนหมุน
