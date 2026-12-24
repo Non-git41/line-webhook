@@ -59,6 +59,88 @@
     .search-box:focus { outline: none; border-color: #105abe; }
   </style>
 </head>
+
+  <!-- ผืนผ้าใบสำหรับวาดหิมะ วางทับทั้งหน้าจอ -->
+<canvas id="snow" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999;"></canvas>
+
+<script>
+// ===== เอฟเฟกต์หิมะตก =====
+(function () {
+  // ดึง canvas และตัวช่วยวาดภาพ 2D
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+
+  // จำนวนเกล็ดหิมะ (เพิ่ม/ลดได้ตามชอบ)
+  const COUNT = 120;
+
+  // เก็บข้อมูลเกล็ดหิมะทั้งหมด
+  let flakes = [];
+
+  // ปรับขนาด canvas ให้เท่าหน้าจอ (เรียกตอนเริ่มและตอนย่อ/ขยายหน้าต่าง)
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // สร้างเกล็ดหิมะ 1 เม็ด สุ่มตำแหน่ง ขนาด และความเร็ว
+  function createFlake() {
+    return {
+      x: Math.random() * canvas.width,      // ตำแหน่งแนวนอนแบบสุ่ม
+      y: Math.random() * canvas.height,     // ตำแหน่งแนวตั้งแบบสุ่ม
+      r: Math.random() * 3 + 1,             // รัศมี 1-4 px
+      speed: Math.random() * 1 + 0.5,       // ความเร็วตก
+      drift: Math.random() * 1 - 0.5,       // แกว่งซ้าย-ขวา
+      angle: Math.random() * Math.PI * 2,   // มุมเริ่มต้นของการแกว่ง
+    };
+  }
+
+  // สร้างเกล็ดหิมะตามจำนวนที่กำหนด
+  for (let i = 0; i < COUNT; i++) flakes.push(createFlake());
+
+  // วาดและเลื่อนเกล็ดหิมะทุกเฟรม
+  function draw() {
+    // ล้างภาพเก่าก่อนวาดใหม่
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // สีขาวโปร่งแสงเล็กน้อย
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    // เงาจางๆ ให้เห็นหิมะบนพื้นหลังสีขาวด้วย
+    ctx.shadowColor = 'rgba(0, 120, 200, 0.5)';
+    ctx.shadowBlur = 4;
+
+    for (const f of flakes) {
+      // วาดวงกลมเป็นเกล็ดหิมะ
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // เลื่อนลงตามความเร็ว
+      f.y += f.speed;
+      // แกว่งซ้าย-ขวาแบบคลื่น
+      f.angle += 0.01;
+      f.x += Math.sin(f.angle) + f.drift * 0.3;
+
+      // ตกพ้นขอบล่าง → กลับไปเริ่มใหม่ด้านบน
+      if (f.y > canvas.height) {
+        f.y = -5;
+        f.x = Math.random() * canvas.width;
+      }
+      // หลุดขอบซ้าย/ขวา → วนมาอีกฝั่ง
+      if (f.x > canvas.width) f.x = 0;
+      if (f.x < 0) f.x = canvas.width;
+    }
+
+    // ขอให้เบราว์เซอร์เรียกวาดเฟรมถัดไป
+    requestAnimationFrame(draw);
+  }
+
+  // เริ่มทำงาน
+  draw();
+})();
+</script>
+  
 <body>
 
   <div class="header">
