@@ -71,7 +71,7 @@
   const ctx = canvas.getContext('2d');
 
   // จำนวนเกล็ดหิมะ (เพิ่ม/ลดได้ตามชอบ)
-  const COUNT = 80;
+  const COUNT = 60;
 
   // เก็บข้อมูลเกล็ดหิมะทั้งหมด
   let flakes = [];
@@ -104,17 +104,25 @@
     // ล้างภาพเก่าก่อนวาดใหม่
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // สีขาวโปร่งแสงเล็กน้อย
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    // เงาจางๆ ให้เห็นหิมะบนพื้นหลังสีขาวด้วย
-    ctx.shadowColor = 'rgba(0, 120, 200, 0.5)';
-    ctx.shadowBlur = 4;
+   // จัดตัวอักษรให้กึ่งกลางจุดที่วาด (เพื่อให้หมุนรอบตัวเองได้สวย)
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // สีเกล็ดหิมะ: ฟ้าอ่อน เห็นได้ทั้งบนพื้นขาวและพื้นเข้ม
+    ctx.fillStyle = 'rgba(120, 190, 255, 0.9)';
 
     for (const f of flakes) {
-      // วาดวงกลมเป็นเกล็ดหิมะ
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      // บันทึกสถานะ canvas ก่อนหมุน
+      ctx.save();
+      // ย้ายจุดอ้างอิงไปที่ตำแหน่งเกล็ด
+      ctx.translate(f.x, f.y);
+      // หมุนเกล็ดตามมุมปัจจุบัน
+      ctx.rotate(f.rot);
+      // ตั้งขนาดตัวอักษรของเกล็ดนี้
+      ctx.font = f.size + 'px sans-serif';
+      // วาดสัญลักษณ์เกล็ดหิมะที่จุดกึ่งกลาง
+      ctx.fillText('❄', 0, 0);
+      // คืนสถานะ canvas (ไม่ให้การหมุนสะสมไปเม็ดถัดไป)
+      ctx.restore(); 
 
       // เลื่อนลงตามความเร็ว
       f.y += f.speed;
